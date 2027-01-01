@@ -57,4 +57,4 @@ Android 17 模拟器已验证向导、服务连接、覆盖安装和独立样例
 .\tools\smoke.ps1 -Serial '设备序列号' -Packages com.baidu.tieba,com.baidu.netdisk,com.baidu.BaiduMap
 ```
 
-脚本不清空数据或强停应用。ProcessAbsentAtStart 仅表示启动前未发现主进程。Splash、Popup、Back 是测试窗口内的全局计数增量，需要人工核对界面变化。零次可能是未展示广告、没有匹配到按钮或应用被豁免。CandidateIds 只包含采样时可见的候选资源名，短时控件可能未被采到。
+脚本不清空数据或强停应用。ProcessAbsentAtStart 仅表示启动前未发现主进程。Splash、Popup、Back 是测试窗口内的全局计数增量，需要人工核对界面变化。零次可能是未展示广告、没有匹配到按钮或应用被豁免。CandidateIds 只包含采样时可见的候选资源名，短时控件可能未被采到。Activities 列出采样时的前台页面及相对启动命令返回的毫秒数，可用于核对广告页与主页的切换，不能作为精确跳过耗时。
