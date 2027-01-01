@@ -26,6 +26,8 @@ public final class MainActivity extends Activity {
     private static final int[] ICON={R.drawable.home,R.drawable.apps,R.drawable.rules,R.drawable.settings};
     private static final String[][] APPS={
         {"哔哩哔哩","tv.danmaku.bili"},{"知乎","com.zhihu.android"},{"小红书","com.xingin.xhs"},
+        {"百度贴吧","com.baidu.tieba"},{"百度网盘","com.baidu.netdisk"},{"百度地图","com.baidu.BaiduMap"},
+        {"美团","com.sankuai.meituan"},{"高德地图","com.autonavi.minimap"},
         {"微博","com.sina.weibo"},{"抖音","com.ss.android.ugc.aweme"},{"网易云音乐","com.netease.cloudmusic"},
         {"淘宝","com.taobao.taobao"},{"京东","com.jingdong.app.mall"},{"拼多多","com.xunmeng.pinduoduo"}};
     @Override protected void onCreate(Bundle saved) {
