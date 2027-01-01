@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+def credentials = rootProject.file('.signing/password')
+android {
+    namespace 'io.github.tritejia.skipad'
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId 'io.github.tritejia.skipad'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+    compileOptions {
+        encoding = 'UTF-8'
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    if (credentials.exists()) {
+        signingConfigs {
+            local {
+                storeFile rootProject.file('.signing/skipad.jks')
+                storePassword credentials.text.trim()
+                keyAlias 'skipad'
+                keyPassword credentials.text.trim()
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.local
+    }
+    buildTypes.debug.applicationIdSuffix = '.debug'
+}
+dependencies {
+    implementation('com.google.code.gson:gson:2.11.0') { transitive = false }
+    testImplementation 'junit:junit:4.13.2'
+}

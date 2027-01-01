@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' version '9.5.3' }
+android {
+    namespace 'local.skip.fixture'
+    compileSdk = 37
+    compileOptions.encoding = 'UTF-8'
+    defaultConfig {
+        minSdk = 26
+        targetSdk = 37
+    }
+}

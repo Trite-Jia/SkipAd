@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "pkg": "tv.danmaku.bili",
+      "kind": "splash",
+      "field": "id",
+      "value": "splash_skip"
+    },
+    {
+      "pkg": "tv.danmaku.bili",
+      "kind": "splash",
+      "field": "id",
+      "value": "ad_skip"
+    },
+    {
+      "pkg": "tv.danmaku.bili",
+      "kind": "popup",
+      "field": "id",
+      "value": "ad_close"
+    },
+    {
+      "pkg": "com.zhihu.android",
+      "kind": "splash",
+      "field": "id",
+      "value": "btn_skip"
+    },
+    {
+      "pkg": "com.zhihu.android",
+      "kind": "popup",
+      "field": "id",
+      "value": "close_ad"
+    },
+    {
+      "pkg": "com.sina.weibo",
+      "kind": "splash",
+      "field": "id",
+      "value": "splash_skip"
+    },
+    {
+      "pkg": "com.ss.android.ugc.aweme",
+      "kind": "splash",
+      "field": "id",
+      "value": "splash_ad_skip"
+    },
+    {
+      "pkg": "com.xingin.xhs",
+      "kind": "splash",
+      "field": "id",
+      "value": "splash_skip"
+    },
+    {
+      "pkg": "com.netease.cloudmusic",
+      "kind": "splash",
+      "field": "id",
+      "value": "ad_skip_button"
+    }
+  ]
+}
