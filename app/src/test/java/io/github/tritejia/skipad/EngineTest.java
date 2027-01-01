@@ -37,13 +37,45 @@ public class EngineTest {
     @Test public void shippedFile() throws Exception {
         String raw=Files.readString(Path.of("src/main/assets/rules.json"));
         Engine.Pack p=Engine.Pack.parse(raw,true);
-        for(String pkg:new String[]{PKG,"tv.danmaku.bili"}) {
-            Engine.Node n=new Engine.Node("","",pkg+":id/"+(pkg.equals(PKG)?"btn_skip":"splash_skip"),false);
-            assertEquals("splash",Engine.match(pkg,n,true,true,p.rules));
-            assertNull(Engine.match(pkg,n,false,true,p.rules));
-        }
+        Engine.Node n=new Engine.Node("","",PKG+":id/btn_skip",false);
+        assertEquals("splash",Engine.match(PKG,n,true,true,p.rules));
+        assertNull(Engine.match(PKG,n,false,true,p.rules));
+        Engine.Node close=new Engine.Node("","",Engine.BILI+":id/close_ad",false);
+        assertEquals("popup",Engine.match(Engine.BILI,close,true,true,p.rules));
+        assertNull(Engine.match(Engine.BILI,close,true,false,p.rules));
         assertThrows(RuntimeException.class,()->Engine.Pack.parse(raw.replace("btn_skip","pay"),true));
         assertThrows(RuntimeException.class,()->Engine.Pack.parse(raw.replace(PKG,"com.android.settings"),true));
+    }
+    @Test public void tiebaCountdownAndSpacing() {
+        for (String label:new String[]{"5s · 关闭广告","3 秒 • 关闭广告","关闭广告 | 4s"}) {
+            Engine.Node n=new Engine.Node(label,"",null,true);
+            assertEquals("splash",Engine.match(Engine.TIEBA,n,true,true,List.of()));
+            assertNull(Engine.match(Engine.TIEBA,n,false,false,List.of()));
+            assertNull(Engine.match(PKG,n,true,true,List.of()));
+        }
+        assertEquals("popup",Engine.match(Engine.TIEBA,new Engine.Node("","2s · 关闭广告",null,false),
+            false,true,List.of()));
+        assertNull(Engine.match(Engine.TIEBA,new Engine.Node("开启广告设置","",null,true),true,true,List.of()));
+    }
+    @Test public void splitCountdown() {
+        String prefix=Engine.BILI+":id/";
+        Engine.Node title=new Engine.Node("跳过","",prefix+"countdown_title",false);
+        assertTrue(Engine.paired(Engine.BILI,title,prefix+"countdown","4"));
+        assertTrue(Engine.paired(Engine.TIEBA,new Engine.Node("跳过","",null,false),null,"3s"));
+        assertFalse(Engine.paired(Engine.BILI,title,prefix+"duration","3s"));
+        assertFalse(Engine.paired(Engine.BILI,title,prefix+"countdown","45"));
+        assertFalse(Engine.paired(Engine.BILI,new Engine.Node("跳过片头","",title.id(),false),prefix+"countdown","3"));
+        assertFalse(Engine.paired(PKG,title,prefix+"countdown","4"));
+    }
+    @Test public void guardNeedsAnExplicitPromptAndApprovedTarget() {
+        assertTrue(Engine.shake("扭一扭 了解更多"));
+        assertFalse(Engine.shake("打开摇一摇设置"));
+        assertFalse(Engine.shake("关闭摇一摇查看详情"));
+        Engine.Guard g=new Engine.Guard();
+        g.arm(Engine.BILI,100);
+        assertFalse(g.consume(Engine.BILI,"local.skip.shop",150,Set.of()));
+        g.arm(Engine.TIEBA,200);
+        assertTrue(g.consume(Engine.TIEBA,"com.jingdong.app.mall",300,Set.of()));
     }
     @Test public void brokenUpdates() {
         for(String v:new String[]{"null","{}","{","[]","{\"version\":1,\"rules\":[null]}","{\"version\":2,\"rules\":[]}"})

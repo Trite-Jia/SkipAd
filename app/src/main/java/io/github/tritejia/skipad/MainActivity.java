@@ -41,9 +41,7 @@ public final class MainActivity extends Activity {
         accent=dark?0xff88e5c4:0xff076d5c;
         tint=dark?0xff25433a:0xffdcf2e9;
         if (saved!=null) { tab=saved.getInt("tab"); step=saved.getInt("step"); }
-        if (Build.VERSION.SDK_INT>=30) getWindow().setDecorFitsSystemWindows(false);
-        if (Build.VERSION.SDK_INT>=30 && !dark) getWindow().getInsetsController().setSystemBarsAppearance(
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS, WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        getWindow().setDecorFitsSystemWindows(false);
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putInt("tab",tab); state.putInt("step",step);
@@ -118,7 +116,7 @@ public final class MainActivity extends Activity {
     }
     private void render() {
         LinearLayout root=box(false,0); root.setBackgroundColor(bg);
-        if(Build.VERSION.SDK_INT>=30) root.setOnApplyWindowInsetsListener((v,w)->{
+        root.setOnApplyWindowInsetsListener((v,w)->{
             Insets i=w.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
             v.setPadding(i.left,i.top,i.right,i.bottom); return w;
         });
@@ -254,6 +252,7 @@ public final class MainActivity extends Activity {
     private void rules() {
         Engine.Pack pack=store.online();
         heading("GitHub 订阅");
+        note("内置识别支持贴吧的广告倒计时和哔哩哔哩的分栏跳过按钮。普通视频进度和片头提示不属于广告。");
         LinearLayout p=panel();
         link(p,"检查规则更新","当前版本 v"+pack.version+"  ·  "+pack.rules.size()+" 条应用规则",()->update(true));
         link(p,"查看应用规则","通用识别始终受首页开关控制",()->{

@@ -9,6 +9,20 @@ import java.util.regex.Pattern;
 final class Engine {
     static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
     static final String SPLASH = "splash", POPUP = "popup";
+    static final String TIEBA="com.baidu.tieba", BILI="tv.danmaku.bili";
+    static boolean priority(String pkg) { return TIEBA.equals(pkg) || BILI.equals(pkg); }
+    private static final Pattern COUNT=Pattern.compile("(?:[0-9]|10)[sS秒]?");
+    private static final Pattern TIEBA_CLOSE=Pattern.compile(
+        "(?:(?:[0-9]|10)[sS秒][·•|]?关闭广告|关闭广告[·•|]?(?:[0-9]|10)[sS秒])");
+    private static final Pattern SPACE=Pattern.compile("[\\s\\p{Z}\\u200B]+");
+    static String compact(String s) { return SPACE.matcher(s).replaceAll(""); }
+    static boolean paired(String pkg, Node title, String siblingId, String siblingText) {
+        if (!priority(pkg) || !("跳过".equals(compact(title.label)) || "跳过".equals(compact(title.desc))))
+            return false;
+        if (BILI.equals(pkg) && (!(BILI+":id/countdown_title").equals(title.id)
+                || !(BILI+":id/countdown").equals(siblingId))) return false;
+        return COUNT.matcher(compact(siblingText)).matches();
+    }
     private static final Pattern SKIP = Pattern.compile(
         "(?:(?:[0-9]|10)[sS秒]?)?(?:跳过(?:广告)?|skip(?:ad)?)(?:(?:[0-9]|10)[sS秒]?)?", Pattern.CASE_INSENSITIVE);
     private static final Set<String> CLOSE = new HashSet<>(Arrays.asList("广告关闭","关闭广告","关闭此广告","关闭该广告","closead"));
@@ -66,8 +80,13 @@ final class Engine {
         }
         for (String s : new String[]{n.label,n.desc}) {
             if (s.isEmpty() || s.length()>24) continue;
-            String v=s.replace(" ","").replace("(","").replace(")","")
+            String v=compact(s).replace("(","").replace(")","")
                     .replace("（","").replace("）","").replace("|","").trim();
+            if (TIEBA.equals(pkg) && TIEBA_CLOSE.matcher(v).matches()) {
+                if (n.corner && splash) return SPLASH;
+                if (popup) return POPUP;
+            }
+            if (priority(pkg)) v=v.replace("·","").replace("•","");
             if (popup && CLOSE.contains(v.toLowerCase(Locale.ROOT))) return POPUP;
             if (splash && SKIP.matcher(v).matches() &&
                     (n.corner || v.contains("广告") || v.equalsIgnoreCase("skipad") || v.matches(".*[0-9].*"))) return SPLASH;
@@ -75,21 +94,31 @@ final class Engine {
         return null;
     }
     static boolean shake(String s) {
-        return s.length() <= 64 && (s.contains("摇一摇") || s.contains("扭一扭") || s.contains("晃动手机"))
-                && (s.contains("立即") || s.contains("详情") || s.contains("查看") || s.contains("跳转") || s.contains("打开"));
+        if (s.isEmpty() || s.length()>48) return false;
+        String prompt=compact(s);
+        return (prompt.startsWith("摇一摇") || prompt.startsWith("扭一扭") ||
+                prompt.startsWith("晃动手机") || prompt.startsWith("摇动手机") || prompt.startsWith("转动手机"))
+                && (prompt.contains("详情") || prompt.contains("查看") || prompt.contains("跳转")
+                || prompt.contains("打开") || prompt.contains("前往") || prompt.contains("了解更多"));
     }
     static final class Guard {
+        private final boolean fixture;
+        Guard() { this(false); }
+        Guard(boolean fixture) { this.fixture=fixture; }
+        private boolean shop(String pkg) {
+            return SHOPS.contains(pkg) || (fixture && "local.skip.shop".equals(pkg));
+        }
         String source;
         long until;
         void arm(String pkg, long now) {
-            if (!SHOPS.contains(pkg)) {
+            if (!shop(pkg)) {
                 source=pkg;
                 until=now+1800;
             }
         }
         void clear() { source=null; }
         boolean consume(String previous,String next,long now,Set<String> white) {
-            boolean result=previous.equals(source) && now<=until && SHOPS.contains(next)
+            boolean result=previous.equals(source) && now<=until && shop(next)
                     && !white.contains(next) && !white.contains(previous);
             clear();
             return result;

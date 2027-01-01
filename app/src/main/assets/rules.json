@@ -1,23 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "rules": [
-    {
-      "pkg": "tv.danmaku.bili",
-      "kind": "splash",
-      "field": "id",
-      "value": "splash_skip"
-    },
-    {
-      "pkg": "tv.danmaku.bili",
-      "kind": "splash",
-      "field": "id",
-      "value": "ad_skip"
-    },
     {
       "pkg": "tv.danmaku.bili",
       "kind": "popup",
       "field": "id",
-      "value": "ad_close"
+      "value": "close_ad"
     },
     {
       "pkg": "com.zhihu.android",

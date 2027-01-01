@@ -4,7 +4,12 @@ android {
     compileSdk = 37
     compileOptions.encoding = 'UTF-8'
     defaultConfig {
-        minSdk = 26
+        minSdk = 33
         targetSdk = 37
+    }
+    flavorDimensions += 'role'
+    productFlavors {
+        sourceApp { dimension 'role'; applicationId 'local.skip.fixture' }
+        destination { dimension 'role'; applicationId 'local.skip.shop' }
     }
 }
