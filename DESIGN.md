@@ -11,7 +11,7 @@
 1. 订阅窗口切换和内容变化，合并密集事件。锁屏、熄屏、暂停、系统敏感界面、白名单均跳过。白名单表示永不处理，黑名单表示指定处理范围，可选仅黑名单模式。
 2. 核对活动窗口包名，限制扫描节点、深度、频率和重复动作。开屏只在进入应用后短时间内匹配跳过与倒计时，弹窗匹配明确的关闭广告标签或广告专用 ID。每轮只尝试一个目标，避免坐标盲点。只在事件到达或有限的启动补查时运行。
 3. 内置哔哩哔哩、知乎等应用的候选规则，加上跨应用通用规则。按包名精确匹配用户自定义文本或资源 ID，限定开屏或弹窗。线上文件只允许声明式广告选择器，限制内容、大小及版本，解析失败保留上次可用版本。验证实际版本前不宣称特定应用已适配成功。
-4. 使用 SharedPreferences 保存设置、规则与计数。用户主动检查时访问指定 GitHub 仓库，规则经确认后应用，提供恢复内置选项。应用版本查 GitHub Releases，交由浏览器下载、系统安装，保留系统签名校验。无需安装包权限或后台联网。
+4. 使用 SharedPreferences 保存设置、规则与计数。用户主动检查时访问指定 GitHub 仓库，规则经确认后应用，提供恢复内置选项。应用版本读取 main 分支的 downloads/latest.json，交由浏览器下载、系统安装，保留系统签名校验。无需安装包权限或后台联网。初版采用仓库文件发布，减少对 Releases API 的依赖。
 
 ## 界面与验收
 
@@ -19,4 +19,4 @@
 
 先做 JVM 回归测试、构建签名验证及可用模拟器冒烟测试。后续经用户连接手机，记录 Android、ROM 和目标应用版本，分别冷启动、热启动、打开普通弹窗、主动购物跳转、名单切换及离线回退，观察误触、漏跳、耗电和后台存活。只记录脱敏后的规则字段与结果。
 
-参考 [Android 无障碍服务](https://developer.android.com/guide/topics/ui/accessibility/service)、[系统操作接口](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) 和 [GitHub Releases API](https://docs.github.com/en/rest/releases/releases)。
+参考 [Android 无障碍服务](https://developer.android.com/guide/topics/ui/accessibility/service)、[系统操作接口](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) 和 [GKD 订阅示例中的知乎控件 ID](https://github.com/gkd-kit/docs/blob/main/gkd-docs/guide/subscription.md)。
